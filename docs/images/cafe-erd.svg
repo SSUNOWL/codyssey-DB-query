@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" width="1100" height="680" role="img" aria-labelledby="title desc">
+  <title id="title">카페 주문 데이터 모델</title>
+  <desc id="desc">고객과 주문, 주문과 주문 상세, 메뉴와 주문 상세가 각각 일대다 관계다. 주문 상세의 기본 키는 주문 번호와 메뉴 번호의 조합이다.</desc>
+  <style>
+    text { font-family: "Malgun Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif; fill: #18344a; }
+    .title { font-weight: bold; font-size: 27px; }
+    .heading { font-size: 22px; font-weight: bold; fill: #ffffff; }
+    .rows { font-size: 16px; fill: #ffffff; }
+    .name { font-size: 18px; }
+    .type { font-size: 14px; fill: #52697a; }
+    .key { font-size: 13px; font-weight: bold; }
+    .pk { fill: #125d95; }
+    .fk { fill: #096958; }
+    .uq { fill: #8f4a12; }
+    .small { font-size: 16px; fill: #405d70; }
+    .edge { stroke: #336880; stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    .cardinality { fill: #214f68; font-weight: bold; font-size: 18px; }
+  </style>
+  <rect width="1100" height="680" rx="16" fill="#f2f6f8"/>
+  <text x="34" y="52" class="title" text-anchor="start">카페 주문 데이터 모델</text>
+  <rect x="585" y="31" width="34" height="24" rx="5" fill="#ddecfa"/>
+  <text x="602" y="48" class="key pk" text-anchor="middle">PK</text>
+  <text x="629" y="49" class="small" text-anchor="start">기본 키</text>
+  <rect x="727" y="31" width="34" height="24" rx="5" fill="#d5f3ea"/>
+  <text x="744" y="48" class="key fk" text-anchor="middle">FK</text>
+  <text x="771" y="49" class="small" text-anchor="start">외래 키</text>
+  <rect x="866" y="31" width="34" height="24" rx="5" fill="#fcecd4"/>
+  <text x="883" y="48" class="key uq" text-anchor="middle">UQ</text>
+  <text x="910" y="49" class="small" text-anchor="start">고유 값</text>
+  <g transform="translate(34 86)">
+  <rect x="0" y="0" width="416" height="232" rx="12" fill="#fff" stroke="#c5d4df" stroke-width="1.5"/>
+  <path d="M0 56 V12 Q0 0 12 0 H404 Q416 0 416 12 V56 Z" fill="#23445b"/>
+  <text x="19" y="36" class="heading" text-anchor="start">customer</text>
+  <text x="396" y="35" class="rows" text-anchor="end">고객  ·  12명</text>
+  <rect x="16" y="66" width="34" height="24" rx="5" fill="#ddecfa"/>
+  <text x="33" y="83" class="key pk" text-anchor="middle">PK</text>
+  <text x="100" y="84" class="name" text-anchor="start">customer_id</text>
+  <text x="396" y="83" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 100 h384" stroke="#e2e9ee"/>
+  <text x="100" y="128" class="name" text-anchor="start">customer_name</text>
+  <text x="396" y="127" class="type" text-anchor="end">TEXT</text>
+  <path d="M16 144 h384" stroke="#e2e9ee"/>
+  <rect x="16" y="154" width="34" height="24" rx="5" fill="#fcecd4"/>
+  <text x="33" y="171" class="key uq" text-anchor="middle">UQ</text>
+  <text x="100" y="172" class="name" text-anchor="start">email</text>
+  <text x="396" y="171" class="type" text-anchor="end">TEXT</text>
+  <path d="M16 188 h384" stroke="#e2e9ee"/>
+  <text x="100" y="216" class="name" text-anchor="start">joined_on</text>
+  <text x="396" y="215" class="type" text-anchor="end">TEXT</text>
+  </g>
+  <g transform="translate(574 86)">
+  <rect x="0" y="0" width="416" height="232" rx="12" fill="#fff" stroke="#c5d4df" stroke-width="1.5"/>
+  <path d="M0 56 V12 Q0 0 12 0 H404 Q416 0 416 12 V56 Z" fill="#146558"/>
+  <text x="19" y="36" class="heading" text-anchor="start">cafe_order</text>
+  <text x="396" y="35" class="rows" text-anchor="end">주문  ·  21건</text>
+  <rect x="16" y="66" width="34" height="24" rx="5" fill="#ddecfa"/>
+  <text x="33" y="83" class="key pk" text-anchor="middle">PK</text>
+  <text x="100" y="84" class="name" text-anchor="start">order_id</text>
+  <text x="396" y="83" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 100 h384" stroke="#e2e9ee"/>
+  <rect x="16" y="110" width="34" height="24" rx="5" fill="#d5f3ea"/>
+  <text x="33" y="127" class="key fk" text-anchor="middle">FK</text>
+  <text x="100" y="128" class="name" text-anchor="start">customer_id</text>
+  <text x="396" y="127" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 144 h384" stroke="#e2e9ee"/>
+  <text x="100" y="172" class="name" text-anchor="start">ordered_at</text>
+  <text x="396" y="171" class="type" text-anchor="end">TEXT</text>
+  <path d="M16 188 h384" stroke="#e2e9ee"/>
+  <text x="100" y="216" class="name" text-anchor="start">status</text>
+  <text x="396" y="215" class="type" text-anchor="end">TEXT</text>
+  </g>
+  <g transform="translate(34 364)">
+  <rect x="0" y="0" width="416" height="276" rx="12" fill="#fff" stroke="#c5d4df" stroke-width="1.5"/>
+  <path d="M0 56 V12 Q0 0 12 0 H404 Q416 0 416 12 V56 Z" fill="#23445b"/>
+  <text x="19" y="36" class="heading" text-anchor="start">menu</text>
+  <text x="396" y="35" class="rows" text-anchor="end">메뉴  ·  12개</text>
+  <rect x="16" y="66" width="34" height="24" rx="5" fill="#ddecfa"/>
+  <text x="33" y="83" class="key pk" text-anchor="middle">PK</text>
+  <text x="100" y="84" class="name" text-anchor="start">menu_id</text>
+  <text x="396" y="83" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 100 h384" stroke="#e2e9ee"/>
+  <rect x="16" y="110" width="34" height="24" rx="5" fill="#fcecd4"/>
+  <text x="33" y="127" class="key uq" text-anchor="middle">UQ</text>
+  <text x="100" y="128" class="name" text-anchor="start">menu_name</text>
+  <text x="396" y="127" class="type" text-anchor="end">TEXT</text>
+  <path d="M16 144 h384" stroke="#e2e9ee"/>
+  <text x="100" y="172" class="name" text-anchor="start">category</text>
+  <text x="396" y="171" class="type" text-anchor="end">TEXT</text>
+  <path d="M16 188 h384" stroke="#e2e9ee"/>
+  <text x="100" y="216" class="name" text-anchor="start">price</text>
+  <text x="396" y="215" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 232 h384" stroke="#e2e9ee"/>
+  <text x="100" y="260" class="name" text-anchor="start">is_available</text>
+  <text x="396" y="259" class="type" text-anchor="end">INTEGER</text>
+  </g>
+  <g transform="translate(574 364)">
+  <rect x="0" y="0" width="416" height="232" rx="12" fill="#fff" stroke="#c5d4df" stroke-width="1.5"/>
+  <path d="M0 56 V12 Q0 0 12 0 H404 Q416 0 416 12 V56 Z" fill="#146558"/>
+  <text x="19" y="36" class="heading" text-anchor="start">order_item</text>
+  <text x="396" y="35" class="rows" text-anchor="end">주문 상세  ·  42행</text>
+  <rect x="16" y="66" width="34" height="24" rx="5" fill="#ddecfa"/>
+  <text x="33" y="83" class="key pk" text-anchor="middle">PK</text>
+  <rect x="54" y="66" width="34" height="24" rx="5" fill="#d5f3ea"/>
+  <text x="71" y="83" class="key fk" text-anchor="middle">FK</text>
+  <text x="100" y="84" class="name" text-anchor="start">order_id</text>
+  <text x="396" y="83" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 100 h384" stroke="#e2e9ee"/>
+  <rect x="16" y="110" width="34" height="24" rx="5" fill="#ddecfa"/>
+  <text x="33" y="127" class="key pk" text-anchor="middle">PK</text>
+  <rect x="54" y="110" width="34" height="24" rx="5" fill="#d5f3ea"/>
+  <text x="71" y="127" class="key fk" text-anchor="middle">FK</text>
+  <text x="100" y="128" class="name" text-anchor="start">menu_id</text>
+  <text x="396" y="127" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 144 h384" stroke="#e2e9ee"/>
+  <text x="100" y="172" class="name" text-anchor="start">quantity</text>
+  <text x="396" y="171" class="type" text-anchor="end">INTEGER</text>
+  <path d="M16 188 h384" stroke="#e2e9ee"/>
+  <text x="100" y="216" class="name" text-anchor="start">unit_price</text>
+  <text x="396" y="215" class="type" text-anchor="end">INTEGER</text>
+  </g>
+  <path class="edge" d="M450 164 H502 Q512 164 512 174 V198 Q512 208 522 208 H574 M464 155 v18 M574 198 l-18 10 18 10"/>
+  <text x="479" y="153" class="cardinality" text-anchor="middle">1</text>
+  <text x="541" y="197" class="cardinality" text-anchor="middle">N</text>
+  <path class="edge" d="M450 442 H502 Q512 442 512 452 V476 Q512 486 522 486 H574 M464 433 v18 M574 476 l-18 10 18 10"/>
+  <text x="479" y="431" class="cardinality" text-anchor="middle">1</text>
+  <text x="541" y="475" class="cardinality" text-anchor="middle">N</text>
+  <path class="edge" d="M990 164 H1040 Q1052 164 1052 176 V430 Q1052 442 1040 442 H990 M1004 155 v18 M990 432 l18 10 -18 10"/>
+  <text x="1019" y="153" class="cardinality" text-anchor="middle">1</text>
+  <text x="1022" y="431" class="cardinality" text-anchor="middle">N</text>
+  <text x="575" y="631" class="small" text-anchor="start">복합 기본 키  (order_id, menu_id)</text>
+</svg>
