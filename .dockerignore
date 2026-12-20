@@ -1,0 +1,7 @@
+*
+!01_schema.sql
+!02_seed.sql
+!03_queries.sql
+!docker/
+docker/*
+!docker/demo.sh

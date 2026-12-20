@@ -2,7 +2,7 @@
 
 카페에서 일주일간 받은 주문 21건을 SQLite로 관리한다. 고객별 주문 내역과 영수증을 조회하고, 완료된 주문 18건에서 매출 **215,100원**을 계산했다.
 
-[SQL 15개](03_queries.sql) · [실행 결과](docs/logs/queries.md) · [무결성 검증](docs/logs/checks.md) · [ERD](docs/images/cafe-erd.svg)
+[Docker 시연](#docker-시연) · [SQL 15개](03_queries.sql) · [실행 결과](docs/logs/queries.md) · [무결성 검증](docs/logs/checks.md) · [ERD](docs/images/cafe-erd.svg)
 
 ## 1. 미션 개요
 
@@ -40,9 +40,61 @@
 
 ## 4. 실행 환경
 
-Windows 11에서 SQLite CLI 3.50.6으로 검증했다. `STRICT` 테이블을 지원하는 **SQLite 3.37.0 이상**이 필요하다. 별도 서버나 API 키는 필요 없다. CLI가 없다면 [SQLite 공식 다운로드](https://www.sqlite.org/download.html)에서 운영체제에 맞는 도구 패키지를 받으면 된다.
+Docker 시연에는 Linux 컨테이너를 실행할 수 있는 Docker와 Compose가 필요하다. SQLite는 이미지에 포함된다.
 
-## 5. 한 번에 실행하기
+PC에서 직접 실행할 때는 `STRICT` 테이블을 지원하는 **SQLite 3.37.0 이상**이 필요하다. Windows 11의 SQLite CLI 3.50.6으로 SQL 결과를 검증했다. CLI는 [SQLite 공식 다운로드](https://www.sqlite.org/download.html)에서 받을 수 있다.
+
+## 5. 실행 방법
+
+### Docker 시연
+
+Docker Desktop을 시작하고 `compose.yaml`이 있는 프로젝트 폴더에서 실행한다. **시연 전에** 이미지를 빌드하고 Q06의 영수증을 확인해 둔다. 첫 빌드에는 인터넷 연결이 필요하다.
+
+```powershell
+docker version
+docker compose build cafe
+docker compose run --rm cafe Q06
+```
+
+`docker version`에 Client와 Server가 모두 표시되어야 한다. Q06에서 아메리카노의 현재 가격은 4,000원, 주문 당시 단가는 3,500원, 두 잔의 금액은 7,000원이다.
+
+**발표할 때는 다음 명령을 한 줄씩 실행한다.** 각 번호는 [03_queries.sql](03_queries.sql)의 설명과 SQL을 그대로 읽어 결과와 함께 표시한다.
+
+```powershell
+# 일별 매출과 주문 수를 확인한다. 6월 4일은 3건, 41,500원이다.
+docker compose run --rm cafe Q09
+
+# 준비 중인 주문을 확인하고 1021번을 완료로 변경한 뒤 되돌린다.
+docker compose run --rm cafe Q05
+docker compose run --rm cafe Q13
+
+# 주문 이력이 없는 딸기라테를 삭제한 뒤 되돌린다.
+docker compose run --rm cafe Q14
+
+# Q04 실행 계획에서 전체 스캔이 인덱스 검색으로 바뀌는지 비교한다.
+docker compose run --rm cafe Q15
+```
+
+| 목적 | 실행 명령 |
+| --- | --- |
+| 15개 전체 실행과 무결성 확인 | `docker compose run --rm cafe` |
+| 한 쿼리만 실행 | `docker compose run --rm cafe Q01`에서 번호를 Q01~Q15로 변경 |
+| 샘플이 들어 있는 SQLite 콘솔 열기 | `docker compose run --rm cafe shell` |
+| 빈 DB에서 7절의 단계별 실습 시작 | `docker compose run --rm cafe empty` |
+
+`shell` 모드에서는 `sqlite>`가 보이면 다음을 한 줄씩 입력한다. 외래 키 검사는 1, 주문 상세는 42행이 나와야 한다. 같은 세션에서 직접 작성한 SQL도 실행할 수 있다.
+
+```text
+.tables
+.schema order_item
+PRAGMA foreign_keys;
+SELECT COUNT(*) FROM order_item;
+.quit
+```
+
+**초기화와 종료** · 실행할 때마다 메모리에 새 DB를 만든다. 세션을 종료하면 `--rm`이 컨테이너를 삭제한다. 다시 실행하면 원래 샘플로 돌아오며 PC의 `cafe.db`는 그대로 남는다. SQL이나 실행 스크립트를 수정한 경우 `docker compose build cafe`로 이미지를 다시 만든다.
+
+### PC에서 SQLite로 직접 실행하기
 
 SQL 파일 세 개가 있는 폴더에서 실행한다. `:memory:`를 사용하므로 다시 실행할 때마다 빈 DB로 시작한다.
 
@@ -149,6 +201,9 @@ ORDER BY ordered_at DESC, order_id DESC LIMIT 3;
 | [01_schema.sql](01_schema.sql) | 테이블과 제약조건 생성 |
 | [02_seed.sql](02_seed.sql) | 가상 고객과 메뉴, 주문, 주문 상세 입력 |
 | [03_queries.sql](03_queries.sql) | 설명을 붙인 핵심 쿼리 15개 |
+| [Dockerfile](Dockerfile) · [compose.yaml](compose.yaml) | SQLite와 실습 파일이 담긴 이미지를 만들고 네트워크 없이 시연 컨테이너 실행 |
+| [docker/demo.sh](docker/demo.sh) | 전체 실행, 번호별 실행, 대화형 콘솔 선택 |
+| [.dockerignore](.dockerignore) · [.gitattributes](.gitattributes) | 빌드에 필요한 파일만 전달하고 Windows에서도 셸 스크립트의 LF 줄바꿈 유지 |
 | [docs/logs/queries.md](docs/logs/queries.md) | 번호별 결과와 인덱스 생성 전후 실행 계획 |
 | [docs/logs/checks.md](docs/logs/checks.md) | 행 수, 제약조건 오류, 매출 대조, 복원 결과 |
 | [docs/images/cafe-erd.svg](docs/images/cafe-erd.svg) | 기본 키, 외래 키, 관계를 표시한 ERD |
@@ -165,6 +220,8 @@ ORDER BY ordered_at DESC, order_id DESC LIMIT 3;
 
 | 증상 | 원인과 해결 방법 |
 | --- | --- |
+| `docker version`에 Server가 표시되지 않음 | Docker Desktop에서 Linux 엔진이 시작됐는지 확인한다. 시작이 반복해서 실패하면 디스크 여유 공간과 메모리를 확인한다. |
+| SQL을 수정해도 이전 내용이 출력됨 | 빌드 시점에 파일이 이미지에 복사된다. `docker compose build cafe` 후 다시 실행한다. |
 | `FOREIGN KEY constraint failed` | 고객 999번이 없는 상태에서 주문을 넣었다. 고객을 먼저 등록하거나 실제 고객 번호를 사용한다. |
 | `UNIQUE constraint failed: order_item.order_id, order_item.menu_id` | 1001번 주문에 이미 있는 1번 메뉴를 또 넣었다. 동일 메뉴를 추가하려면 기존 행의 수량을 늘린다. |
 
@@ -191,3 +248,5 @@ Q07의 `LEFT JOIN`은 고객을 모두 남겨 두고 연결된 주문 번호가 
 ## 12. 참고 자료
 
 SQLite 공식 문서에서 [CLI 사용법](https://www.sqlite.org/cli.html), [외래 키 설정](https://www.sqlite.org/foreignkeys.html), [STRICT 테이블](https://www.sqlite.org/stricttables.html), [RETURNING](https://www.sqlite.org/lang_returning.html), [실행 계획 읽기](https://www.sqlite.org/eqp.html)를 확인할 수 있다.
+
+Docker의 [일회성 컨테이너 실행 옵션](https://docs.docker.com/reference/cli/docker/compose/run/)과 Alpine의 [SQLite 패키지](https://pkgs.alpinelinux.org/package/v3.23/main/x86_64/sqlite)를 참고했다.
