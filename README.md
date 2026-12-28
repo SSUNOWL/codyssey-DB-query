@@ -134,27 +134,6 @@ SELECT COUNT(*) FROM order_item;
 .quit
 ```
 
-**초기화와 종료** · 실행할 때마다 메모리에 새 DB를 만든다. 세션을 종료하면 `--rm`이 컨테이너를 삭제한다. 다시 실행하면 원래 샘플로 돌아오며 PC의 `cafe.db`는 그대로 남는다. SQL이나 실행 스크립트를 수정한 경우 `docker compose build cafe`로 이미지를 다시 만든다.
-
-Docker의 [일회성 컨테이너 실행 옵션](https://docs.docker.com/reference/cli/docker/compose/run/)과 Alpine의 [SQLite 패키지](https://pkgs.alpinelinux.org/package/v3.23/main/x86_64/sqlite)를 참고했다.
-
-### PC에서 SQLite로 직접 실행하기
-
-SQL 파일 세 개가 있는 폴더에서 실행한다. `:memory:`를 사용하므로 다시 실행할 때마다 빈 DB로 시작한다.
-
-```sh
-sqlite3 -batch -bail -header -markdown ":memory:" ".read 01_schema.sql" ".read 02_seed.sql" ".read 03_queries.sql"
-```
-
-Windows PowerShell에서 Android SDK에 포함된 SQLite를 쓸 때는 다음 명령으로 실행할 수 있다.
-
-```powershell
-$sqlite = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\sqlite3.exe"
-& $sqlite -batch -bail -header -markdown ":memory:" ".read 01_schema.sql" ".read 02_seed.sql" ".read 03_queries.sql"
-```
-
-Q01~Q14는 표를 출력한다. Q15의 `CREATE INDEX`는 성공해도 결과 행이 없으므로 7절에서 생성 여부를 따로 확인한다.
-
 ## 6. 설계와 쿼리 해설
 
 ### 6-1. 명령어와 SQL의 역할
