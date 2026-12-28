@@ -57,33 +57,6 @@ PRAGMA integrity_check;
 | --- |
 | ok |
 
-## 외래 키 오류 재현
-
-고객 테이블에 없는 999번 고객으로 주문을 만들었다.
-
-```sql
-INSERT INTO cafe_order (order_id, customer_id, ordered_at, status)
-VALUES (9999, 999, '2026-06-07 12:00:00', 'PREPARING');
-```
-
-```text
-Error: stepping, FOREIGN KEY constraint failed (19)
-```
-
-외래 키가 가리키는 고객이 없어서 SQLite가 입력을 거절했다. 신규 고객이라면 먼저 고객을 등록해야 한다. 여기서는 기존 1번 고객으로 바꿔 성공을 확인한 뒤 테스트 주문을 되돌렸다.
-
-```sql
-BEGIN TRANSACTION;
-INSERT INTO cafe_order (order_id, customer_id, ordered_at, status)
-VALUES (9999, 1, '2026-06-07 12:00:00', 'PREPARING')
-RETURNING order_id, customer_id, status;
-ROLLBACK;
-```
-
-| order_id | customer_id | status |
-| --- | --- | --- |
-| 9999 | 1 | PREPARING |
-
 ## 다른 제약조건 확인
 
 각 명령은 별도로 실행했다. 모두 오류 코드 19로 거절됐다.
@@ -95,7 +68,6 @@ ROLLBACK;
 | 가입일 형식 | `UPDATE customer SET joined_on = '2026/01/05' WHERE customer_id = 1;` | `Error: stepping, CHECK constraint failed: date(joined_on) IS NOT NULL AND joined_on = date(joined_on) (19)` |
 | 수량 하한 | `UPDATE order_item SET quantity = 0 WHERE order_id = 1001 AND menu_id = 1;` | `Error: stepping, CHECK constraint failed: quantity > 0 (19)` |
 | 복합 기본 키 | `INSERT INTO order_item VALUES (1001, 1, 1, 3500);` | `Error: stepping, UNIQUE constraint failed: order_item.order_id, order_item.menu_id (19)` |
-| 참조 중인 메뉴 | `DELETE FROM menu WHERE menu_id = 1;` | `Error: stepping, FOREIGN KEY constraint failed (19)` |
 
 ## ROLLBACK
 

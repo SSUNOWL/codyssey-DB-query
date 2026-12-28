@@ -64,7 +64,7 @@ INNER JOIN menu AS m ON m.menu_id = i.menu_id
 WHERE m.menu_name = '치즈케이크' AND o.status = 'COMPLETED'
 ORDER BY o.ordered_at, o.order_id;
 
--- 집계 지표는 완료된 주문만 대상으로 한다.
+-- 집계는 완료된 주문만 대상으로 한다.
 
 -- Q09. 일별 완료 주문 건수와 매출을 구한다.
 -- SQLite의 date()로 시각에서 날짜만 추출한다. 상세가 여러 줄이어도 한 주문은 한 번만 센다.
@@ -106,15 +106,15 @@ ORDER BY avg_order_amount DESC, c.customer_id;
 
 -- 서브쿼리
 
--- Q12. NOT EXISTS로 주문 이력이 한 건도 없는 고객을 찾아 Q07과 비교한다.
-SELECT c.customer_id, c.customer_name
-FROM customer AS c
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM cafe_order AS o
-    WHERE o.customer_id = c.customer_id
-)
-ORDER BY c.customer_id;
+-- Q12. 판매 중인 메뉴 중 평균 가격보다 비싼 메뉴를 찾는다.
+SELECT menu_id, menu_name, price
+FROM menu
+WHERE is_available = 1
+  AND price > (
+      SELECT AVG(price) FROM menu
+      WHERE is_available = 1
+  )
+ORDER BY price DESC, menu_id;
 
 -- 수정과 삭제는 한 트랜잭션 안에서 실습한다.
 -- SQLite의 RETURNING으로 변경한 행을 확인한 뒤 두 변경을 함께 되돌린다.

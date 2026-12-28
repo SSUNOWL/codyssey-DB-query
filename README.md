@@ -62,12 +62,11 @@
 | --- | --- | --- |
 | 로컬 DB와 SQL 실행 도구 | SQLite CLI로 실행 | 4~5절 |
 | 테이블 4개 이상, 1:N 관계 2개 이상 | 테이블 4개, 관계 3개, 모든 테이블에 PK | [스키마](01_schema.sql) |
-| 제약조건 | FK, NOT NULL, UNIQUE, CHECK 위반 차단 | [오류 재현](docs/logs/checks.md) |
+| 제약조건 | FK 활성화와 참조 무결성 확인, NOT NULL·UNIQUE·CHECK 검증 | [검사 결과](docs/logs/checks.md) |
 | 테이블마다 10행 이상 | 고객 12명, 메뉴 12개, 주문 21건, 상세 42행 | [샘플 데이터](02_seed.sql) |
 | 핵심 쿼리 15개 | 기본 조회 4개, 조인 4개, 집계 3개, 서브쿼리·수정·삭제·인덱스 각 1개 | [유형별 SQL과 실행 화면](#쿼리별-실행-스크린샷) |
 | 쿼리별 설명과 실행 증거 | SQL 주석, 실행 화면 15장, 전체 결과 표 | [스크린샷](docs/screenshots/) · [결과 표](docs/logs/queries.md) |
 | 사용 범위 | 백엔드 프레임워크, 뷰, 프로시저, 트리거 사용 없음 | SQL 파일 3개 |
-| 보너스 3종 | 두 풀이 비교, FK 오류 실험, 지표 3개 | 11절 |
 
 ### 쿼리별 실행 스크린샷
 
@@ -80,7 +79,7 @@ Windows에서 Git Bash와 SQLite CLI 3.50.6으로 `sh docker/demo.sh Q06`처럼 
 | [기본 조회 4개](03_queries.sql#L7-L32) | WHERE, LIKE, ORDER BY, LIMIT | [Q01](docs/screenshots/Q01.png) · [Q02](docs/screenshots/Q02.png) · [Q03](docs/screenshots/Q03.png) · [Q04](docs/screenshots/Q04.png) | 가격 필터, 이름 검색, 가격 상위 3개, 최근 주문 3건 |
 | [조인 4개](03_queries.sql#L36-L65) | INNER JOIN 3개, LEFT JOIN 1개 | [Q05](docs/screenshots/Q05.png) · [Q06](docs/screenshots/Q06.png) · [Q07](docs/screenshots/Q07.png) · [Q08](docs/screenshots/Q08.png) | 준비 중 주문, 영수증, 주문 없는 고객, 치즈케이크 구매 내역 |
 | [집계 3개](03_queries.sql#L69-L105) | GROUP BY, COUNT, SUM, AVG, HAVING | [Q09](docs/screenshots/Q09.png) · [Q10](docs/screenshots/Q10.png) · [Q11](docs/screenshots/Q11.png) | 일별 매출, 판매 수량 순위, 재구매 고객의 평균 주문 금액 |
-| [서브쿼리 1개](03_queries.sql#L109-L117) | NOT EXISTS | [Q12](docs/screenshots/Q12.png) | Q07과 동일한 고객 2명 |
+| [서브쿼리 1개](03_queries.sql#L109-L117) | AVG를 사용하는 스칼라 서브쿼리 | [Q12](docs/screenshots/Q12.png) | 판매 중인 메뉴의 평균 가격을 초과한 메뉴 6개 |
 | [수정 1개](03_queries.sql#L123-L127) | UPDATE | [Q13](docs/screenshots/Q13.png) | 1021번 주문의 변경된 상태와 ROLLBACK |
 | [삭제 1개](03_queries.sql#L129-L135) | DELETE | [Q14](docs/screenshots/Q14.png) | 삭제 대상인 12번 딸기라테와 ROLLBACK |
 | [인덱스 1개](03_queries.sql#L141-L143) | CREATE INDEX | [Q15](docs/screenshots/Q15.png) | 같은 Q04를 인덱스 생성 전후로 비교한 실행 계획 |
@@ -194,7 +193,7 @@ SQLite의 `STRICT` 테이블은 각 열에 저장할 수 있는 자료형을 검
 2. 여러 주문에서 반복되는 고객 정보와 메뉴 정보를 각각 `customer`, `menu`로 옮긴다. 김하늘의 이메일은 고객 한 행에서 관리한다.
 3. 주문과 메뉴의 조합마다 달라지는 수량과 주문 당시 단가는 `order_item`에 남긴다. 메뉴의 현재 가격과 과거 판매 단가는 서로 다른 시점의 값이므로 둘 다 필요하다.
 
-테이블을 나눈 뒤에는 잘못된 번호로 연결되는 일을 막아야 한다. 각 SQL 파일은 트랜잭션을 시작하기 전에 `PRAGMA foreign_keys = ON`으로 외래 키 검사를 켠다. [고객 999번으로 주문을 등록한 실험](docs/logs/checks.md#외래-키-오류-재현)에서 DB는 존재하지 않는 고객을 참조하는 행을 거절했다.
+각 SQL 파일은 트랜잭션을 시작하기 전에 `PRAGMA foreign_keys = ON`으로 외래 키 검사를 켠다. 이 설정은 현재 연결에 적용된다. 샘플을 입력한 뒤 [외래 키 검사](docs/logs/checks.md#외래-키와-db-무결성)에서 `PRAGMA foreign_key_check;`가 0행을 반환해 모든 자식 행이 존재하는 부모를 참조함을 확인했다.
 
 ### 6-4. Q01~Q04의 검색 조건과 정렬 순서
 
@@ -289,16 +288,14 @@ Q09는 주문 건수와 매출을 출력한다. [9절 검산 쿼리](#집계-검
 | 고객별 최종 집계 | 고객별로 영수증을 묶어 `COUNT(*)`와 `AVG(order_total)`을 구한다. | 구매 고객 9명 |
 | 집계 후 그룹 필터 | `HAVING COUNT(*) >= 2`로 영수증이 한 장인 고객을 제외한다. | 재구매 고객 6명 |
 
-### 6-7. Q12의 상관 서브쿼리와 NOT EXISTS
+### 6-7. Q12의 서브쿼리로 평균 가격을 구하는 과정
 
-[Q12](03_queries.sql#L109-L117)의 안쪽 쿼리는 바깥쪽 고객 행의 `c.customer_id`를 참조한다. 이렇게 바깥 행의 값에 따라 조건이 달라지는 쿼리를 상관 서브쿼리라고 한다. `EXISTS`는 일치하는 행의 존재 여부만 확인하므로 `SELECT 1`의 1은 주문 건수와 무관하다.
+[Q12](03_queries.sql#L109-L117)는 판매 중인 각 메뉴의 가격을 전체 판매 메뉴의 평균과 비교한다. 안쪽 쿼리가 한 행, 한 열의 값 하나를 반환하므로 바깥쪽 `WHERE`에서 숫자처럼 사용할 수 있다. 이런 쿼리를 스칼라 서브쿼리라고 한다.
 
-| 바깥쪽 고객 | 안쪽에서 찾은 주문 | `NOT EXISTS` 결과 |
-| --- | --- | --- |
-| 10번 임지호 | 취소한 1009번 주문이 있다. | 거짓이므로 제외한다. |
-| 11번 강다은 | 주문이 없다. | 참이므로 포함한다. |
+1. 안쪽 쿼리의 `AVG(price)`는 판매 중인 메뉴 11개의 가격 합계 50,200원을 11로 나눈다. 평균은 약 4,563.64원이다.
+2. 바깥쪽 쿼리는 이 평균을 초과하는 판매 메뉴만 남긴다. 4,500원인 카페라테는 제외되고 4,800원인 콜드브루는 포함된다. [조회 결과](docs/screenshots/Q12.png)는 가격이 높은 순서로 6행이다.
 
-조건에 `AND o.status = 'COMPLETED'`를 추가하면 질문이 ‘완료한 주문이 없는 고객’으로 바뀐다. 이때는 임지호도 포함되어 결과가 2명에서 3명으로 늘어난다.
+안쪽의 `is_available = 1`은 평균을 계산할 범위를, 바깥쪽의 같은 조건은 결과에 표시할 범위를 정한다. 바깥쪽 조건을 빼면 판매를 중단한 5,800원짜리 딸기라테도 결과에 들어간다.
 
 ### 6-8. Q13~Q14의 변경 조건과 트랜잭션
 
@@ -406,30 +403,7 @@ WHERE o.status = 'COMPLETED';
 
 [실제 검사 결과 및 실패를 재현하는 SQL](docs/logs/checks.md)
 
-## 10. 오류를 재현하고 해결하기
-
-### 외래 키 오류
-
-**재현** · 7절의 ②까지 진행한 로컬 SQLite 콘솔에서 다음 문장을 실행한다.
-
-```sql
-INSERT INTO cafe_order (order_id, customer_id, ordered_at, status)
-VALUES (9999, 999, '2026-06-07 12:00:00', 'PREPARING');
-```
-
-**원인 확인** · `FOREIGN KEY constraint failed`가 발생한다. `SELECT customer_id FROM customer WHERE customer_id = 999;`를 실행하면 참조할 고객이 없어 0행이 나온다.
-
-**해결과 검증** · 신규 고객이면 먼저 고객을 등록한다. 아래 실험에서는 기존 고객 1번으로 바꾼다. `RETURNING`이 `9999, 1, PREPARING`을 반환하면 입력이 성공한 것이다. 마지막에 테스트 주문을 되돌린다.
-
-```sql
-BEGIN;
-INSERT INTO cafe_order (order_id, customer_id, ordered_at, status)
-VALUES (9999, 1, '2026-06-07 12:00:00', 'PREPARING')
-RETURNING order_id, customer_id, status;
-ROLLBACK;
-```
-
-### 중복 메뉴와 Docker 실행 문제
+## 10. 중복 메뉴와 Docker 실행 문제 해결
 
 | 증상 | 원인 | 조치 | 재검증 |
 | --- | --- | --- | --- |
@@ -445,23 +419,3 @@ RETURNING quantity;
 ROLLBACK;
 SELECT quantity FROM order_item WHERE order_id = 1001 AND menu_id = 1;
 ```
-
-## 11. 보너스 과제
-
-### 같은 질문을 두 가지로 풀기
-
-[Q07](docs/screenshots/Q07.png)은 `LEFT JOIN`으로 주문과 연결되지 않은 고객을 남긴 뒤 `IS NULL`로 찾는다. [Q12](docs/screenshots/Q12.png)는 `NOT EXISTS`로 고객별 주문의 존재 여부를 검사한다. 두 쿼리 모두 **강다은과 문태윤**을 반환했다. [INNER JOIN으로 같은 조건을 적용하면](#inner-join과-left-join의-결과-차이) 주문 없는 고객이 조인 단계에서 빠지므로 결과가 0행이다.
-
-### 외래 키 오류 실험
-
-[실패한 입력과 수정한 입력](docs/logs/checks.md#외래-키-오류-재현)을 비교했다. 같은 주문에서 고객 번호를 999에서 1로 바꾸면 입력에 성공한다. 테스트 주문은 확인 직후 되돌렸다.
-
-### 미니 리포트 · 2026년 6월 1~7일
-
-완료된 주문만 포함한다. 지표 이름을 클릭하면 계산에 사용한 SQL을 볼 수 있다.
-
-| 지표 | 계산 기준 | 결과 |
-| --- | --- | --- |
-| [일별 매출](03_queries.sql#L69-L78) | 주문일별로 수량 × 주문 당시 단가를 합산 | 총 215,100원. 6월 4일이 41,500원으로 가장 높았다. |
-| [판매 수량 상위 5개](03_queries.sql#L80-L89) | 메뉴별 수량 합계가 큰 순으로 정렬 | 아메리카노가 10잔으로 1위였고 매출은 38,500원이었다. |
-| [재구매 고객의 평균 주문 금액](03_queries.sql#L91-L105) | 완료 주문이 2건 이상인 고객별로 영수증 합계를 평균 | 6명 중 박서준이 3건 평균 12,667원으로 가장 높았다. |
