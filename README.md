@@ -48,7 +48,6 @@ PC에서 직접 실행할 때는 `STRICT` 테이블을 지원하는 **SQLite 3.3
 
 ### Docker 시연
 
-Docker Desktop을 시작하고 `compose.yaml`이 있는 프로젝트 폴더에서 실행한다. **시연 전에** 이미지를 빌드하고 Q06의 영수증을 확인해 둔다. 첫 빌드에는 인터넷 연결이 필요하다.
 
 ```powershell
 docker version
@@ -57,8 +56,6 @@ docker compose run --rm cafe Q06
 ```
 
 `docker version`에 Client와 Server가 모두 표시되어야 한다. Q06에서 아메리카노의 현재 가격은 4,000원, 주문 당시 단가는 3,500원, 두 잔의 금액은 7,000원이다.
-
-**발표할 때는 다음 명령을 한 줄씩 실행한다.** 각 번호는 [03_queries.sql](03_queries.sql)의 설명과 SQL을 그대로 읽어 결과와 함께 표시한다.
 
 ```powershell
 # 일별 매출과 주문 수를 확인한다. 6월 4일은 3건, 41,500원이다.
@@ -244,9 +241,5 @@ Q07의 `LEFT JOIN`은 고객을 모두 남겨 두고 연결된 주문 번호가 
 | [일별 매출](03_queries.sql#L69-L78) | 주문일별로 수량 × 주문 당시 단가를 합산 | 총 215,100원. 6월 4일이 41,500원으로 가장 높았다. |
 | [판매 수량 상위 5개](03_queries.sql#L80-L89) | 메뉴별 수량 합계가 큰 순으로 정렬 | 아메리카노가 10잔으로 1위였고 매출은 38,500원이었다. |
 | [재구매 고객의 평균 주문 금액](03_queries.sql#L91-L105) | 완료 주문이 2건 이상인 고객별로 영수증 합계를 평균 | 6명 중 박서준이 3건 평균 12,667원으로 가장 높았다. |
-
-## 12. 참고 자료
-
-SQLite 공식 문서에서 [CLI 사용법](https://www.sqlite.org/cli.html), [외래 키 설정](https://www.sqlite.org/foreignkeys.html), [STRICT 테이블](https://www.sqlite.org/stricttables.html), [RETURNING](https://www.sqlite.org/lang_returning.html), [실행 계획 읽기](https://www.sqlite.org/eqp.html)를 확인할 수 있다.
 
 Docker의 [일회성 컨테이너 실행 옵션](https://docs.docker.com/reference/cli/docker/compose/run/)과 Alpine의 [SQLite 패키지](https://pkgs.alpinelinux.org/package/v3.23/main/x86_64/sqlite)를 참고했다.
