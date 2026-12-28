@@ -299,7 +299,9 @@ Q14의 `NOT EXISTS`는 주문 이력이 있는 메뉴를 삭제 대상에서 미
 
 ## 7. 단계별 재현
 
-아래 예시는 SQLite CLI에서 한 줄씩 실행한다. 터미널에서 `sqlite3 :memory:`로 시작한다. 파일로 보관하려면 새 파일명으로 `sqlite3 cafe.db`를 실행한다. PowerShell에서 5절의 경로를 지정했다면 `& $sqlite ":memory:"`로 시작할 수 있다.
+5절에서 Docker 이미지를 빌드한 뒤 프로젝트 폴더에서 `docker compose run --rm cafe empty`를 실행한다. 빈 데이터베이스가 열리고 `sqlite>` 프롬프트가 나타나면 ①부터 한 줄씩 입력한다.
+
+PC에 설치한 SQLite CLI를 사용할 때는 `sqlite3 :memory:`로 시작한다. DB를 파일로 보관하려면 `sqlite3 cafe.db`를 실행한다. 이미 초기화한 `cafe.db`를 열었다면 ③부터 진행한다.
 
 **① 스키마 확인** · `.tables`에 `cafe_order`, `customer`, `menu`, `order_item`이 나타난다.
 
@@ -336,7 +338,7 @@ FROM cafe_order WHERE customer_id = 1
 ORDER BY ordered_at DESC, order_id DESC LIMIT 3;
 ```
 
-이미 초기화된 `cafe.db`는 ③부터 실행한다. Q13~Q14는 `BEGIN`부터 `ROLLBACK`까지 함께 실행해야 샘플이 복원된다. 종료 명령은 `.quit`이다.
+Q13~Q14는 `BEGIN`부터 `ROLLBACK`까지 함께 실행해야 샘플이 복원된다. 종료 명령은 `.quit`이다.
 
 ## 8. 제출 파일
 
