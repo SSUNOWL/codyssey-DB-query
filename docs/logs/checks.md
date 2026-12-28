@@ -92,6 +92,7 @@ ROLLBACK;
 | --- | --- | --- |
 | 중복 이메일 | `UPDATE customer SET email = 'haneul@example.com' WHERE customer_id = 2;` | `Error: stepping, UNIQUE constraint failed: customer.email (19)` |
 | 필수 이름 | `UPDATE customer SET customer_name = NULL WHERE customer_id = 1;` | `Error: stepping, NOT NULL constraint failed: customer.customer_name (19)` |
+| 가입일 형식 | `UPDATE customer SET joined_on = '2026/01/05' WHERE customer_id = 1;` | `Error: stepping, CHECK constraint failed: date(joined_on) IS NOT NULL AND joined_on = date(joined_on) (19)` |
 | 수량 하한 | `UPDATE order_item SET quantity = 0 WHERE order_id = 1001 AND menu_id = 1;` | `Error: stepping, CHECK constraint failed: quantity > 0 (19)` |
 | 복합 기본 키 | `INSERT INTO order_item VALUES (1001, 1, 1, 3500);` | `Error: stepping, UNIQUE constraint failed: order_item.order_id, order_item.menu_id (19)` |
 | 참조 중인 메뉴 | `DELETE FROM menu WHERE menu_id = 1;` | `Error: stepping, FOREIGN KEY constraint failed (19)` |
