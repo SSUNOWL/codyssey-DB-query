@@ -1,8 +1,8 @@
 # 카페 주문 실습 결과
 
-SQLite 3.50.6 CLI에서 새 DB에 [스키마](../../01_schema.sql), [샘플 데이터](../../02_seed.sql), [쿼리](../../03_queries.sql)를 순서대로 실행했다. 번호를 클릭하면 해당 SQL로 이동한다. 금액은 모두 원 단위다.
+새 DB에 [스키마](../../01_schema.sql), [샘플 데이터](../../02_seed.sql), [쿼리](../../03_queries.sql)를 순서대로 실행했다. 번호를 클릭하면 해당 SQL로 이동한다. 금액은 모두 원 단위다.
 
-각 결과 표 아래에 해당 쿼리의 실행 스크린샷을 첨부했다. Windows에서 Git Bash로 `sh docker/demo.sh Q01`처럼 번호별로 실행하고, 브라우저 터미널(xterm.js)에 표시된 SQLite CLI 출력을 캡처했다. [전체 PNG 파일](../screenshots/)
+각 결과 표 아래에 해당 쿼리의 실행 스크린샷을 첨부했다. 스크린샷은 [실행 스크립트](../../docker/demo.sh)를 로컬에서 실행해 캡처했다. 같은 쿼리는 [Docker 실행 방법](../../README.md#docker-실행)에 따라 이미지 빌드 후 `docker compose run --rm cafe Q01`처럼 번호를 지정해 재현할 수 있다. [전체 PNG 파일](../screenshots/)
 
 ## [Q01](../../03_queries.sql#L7-L11) · 4,500원 이하 커피
 

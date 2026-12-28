@@ -1,6 +1,6 @@
 # 카페 주문 DB · 정보를 깔끔하게 정리하는 디지털 서랍장 만들기
 
-2026년 6월 1일부터 7일까지 카페에서 받은 주문 21건을 SQLite에 저장했다. 취소 1건과 준비 중 2건을 제외한 **완료 주문 18건의 매출은 215,100원**이다.
+2026년 6월 1일부터 7일까지 카페에서 받은 주문은 총 21건이다. 취소 1건과 준비 중 2건을 제외한 **완료 주문 18건의 매출은 215,100원**이다.
 
 [실행 스크린샷 15장과 결과 표](docs/logs/queries.md) · [INNER JOIN과 LEFT JOIN 비교](#inner-join과-left-join의-결과-차이) · [설계와 쿼리 해설](#6-설계와-쿼리-해설) · [Docker 실행](#docker-실행) · [SQL 원문](03_queries.sql) · [무결성 검증](docs/logs/checks.md) · [ERD](docs/images/cafe-erd.svg)
 
@@ -60,7 +60,7 @@
 
 | 항목 | 확인 결과 | 근거 |
 | --- | --- | --- |
-| 로컬 DB와 SQL 실행 도구 | SQLite CLI로 실행 | 4~5절 |
+| 로컬 DB와 SQL 실행 도구 | Docker Compose로 `cafe` 컨테이너 실행 | 4~5절 |
 | 테이블 4개 이상, 1:N 관계 2개 이상 | 테이블 4개, 관계 3개, 모든 테이블에 PK | [스키마](01_schema.sql) |
 | 제약조건 | FK 활성화와 참조 무결성 확인, NOT NULL·UNIQUE·CHECK 검증 | [검사 결과](docs/logs/checks.md) |
 | 테이블마다 10행 이상 | 고객 12명, 메뉴 12개, 주문 21건, 상세 42행 | [샘플 데이터](02_seed.sql) |
@@ -72,7 +72,7 @@
 
 아래 쿼리 번호를 누르면 **SQL과 실행 결과가 함께 나온 스크린샷**이 열린다. [실행 기록](docs/logs/queries.md)에서는 Q01~Q15의 결과 표 아래에 해당 스크린샷을 첨부했다.
 
-Windows에서 Git Bash와 SQLite CLI 3.50.6으로 `sh docker/demo.sh Q06`처럼 번호를 지정해 실행하고, 브라우저 터미널(xterm.js)에 출력된 화면을 캡처했다. 각 쿼리의 원문은 [03_queries.sql](03_queries.sql)에 있다.
+예를 들어 [Q06](docs/screenshots/Q06.png)의 결과는 `docker compose run --rm cafe Q06`으로 재현할 수 있다. 각 쿼리의 원문은 [03_queries.sql](03_queries.sql)에 있다.
 
 | 유형별 SQL | 핵심 문법 | 실행 스크린샷 | 확인할 내용 |
 | --- | --- | --- | --- |
@@ -86,9 +86,7 @@ Windows에서 Git Bash와 SQLite CLI 3.50.6으로 `sh docker/demo.sh Q06`처럼 
 
 ## 4. 실행 환경
 
-Docker로 실행하려면 Linux 컨테이너를 지원하는 Docker와 Compose가 필요하다. SQLite는 이미지에 포함된다.
-
-PC에서 직접 실행할 때는 `STRICT` 테이블을 지원하는 **SQLite 3.37.0 이상**이 필요하다. Windows 11의 SQLite CLI 3.50.6으로 SQL 결과를 검증했다. CLI는 [SQLite 공식 다운로드](https://www.sqlite.org/download.html)에서 받을 수 있다.
+Linux 컨테이너를 지원하는 Docker와 Docker Compose가 필요하다. DB와 SQL 파일은 이미지에 포함된다. Docker 엔진을 시작한 뒤 [compose.yaml](compose.yaml)이 있는 프로젝트 폴더에서 실행한다.
 
 ## 5. 실행 방법
 
@@ -97,52 +95,22 @@ PC에서 직접 실행할 때는 `STRICT` 테이블을 지원하는 **SQLite 3.3
 ```powershell
 docker version
 docker compose build cafe
-docker compose run --rm cafe Q06
+docker compose run --rm cafe
 ```
 
-`docker version`에 Client와 Server가 모두 표시되어야 한다. Q06에서 아메리카노의 현재 가격은 4,000원, 주문 당시 단가는 3,500원, 두 잔의 금액은 7,000원이다.
+1. `docker version`에 Client와 Server가 모두 표시되는지 확인한다.
+2. `docker compose build cafe`로 이미지를 만든다. SQL 파일이나 실행 스크립트를 수정했다면 이미지를 다시 빌드한다.
+3. `docker compose run --rm cafe`로 테이블 생성, 샘플 입력, Q01~Q15 실행, 무결성 검사를 한 번에 진행한다. 마지막에 외래 키 위반 내역이 0행이고 `integrity_check` 결과가 `ok`인지 확인한다.
 
-```powershell
-# 일별 매출과 주문 수를 확인한다. 6월 4일은 3건, 41,500원이다.
-docker compose run --rm cafe Q09
-
-# 준비 중인 주문을 확인하고 1021번을 완료로 변경한 뒤 되돌린다.
-docker compose run --rm cafe Q05
-docker compose run --rm cafe Q13
-
-# 주문 이력이 없는 딸기라테를 삭제한 뒤 되돌린다.
-docker compose run --rm cafe Q14
-
-# Q04 실행 계획에서 전체 스캔이 인덱스 검색으로 바뀌는지 비교한다.
-docker compose run --rm cafe Q15
-```
-
-| 목적 | 실행 명령 |
-| --- | --- |
-| 15개 전체 실행과 무결성 확인 | `docker compose run --rm cafe` |
-| 한 쿼리만 실행 | `docker compose run --rm cafe Q01`에서 번호를 Q01~Q15로 변경 |
-| 샘플이 들어 있는 SQLite 콘솔 열기 | `docker compose run --rm cafe shell` |
-| 빈 DB에서 7절의 단계별 실습 시작 | `docker compose run --rm cafe empty` |
-
-`shell` 모드에서는 `sqlite>`가 보이면 다음을 한 줄씩 입력한다. 외래 키 검사는 1, 주문 상세는 42행이 나와야 한다. 같은 세션에서 직접 작성한 SQL도 실행할 수 있다.
-
-```text
-.tables
-.schema order_item
-PRAGMA foreign_keys;
-SELECT COUNT(*) FROM order_item;
-.quit
-```
+실행할 때마다 컨테이너 안에 새 DB가 만들어진다. 실행이 끝나면 `--rm` 옵션으로 컨테이너가 삭제된다. 특정 쿼리만 확인하려면 [7절](#7-단계별-재현)처럼 명령 끝에 쿼리 번호를 붙인다.
 
 ## 6. 설계와 쿼리 해설
 
-### 6-1. 명령어와 SQL의 역할
+### 6-1. SQL의 역할
 
 | 명령 | 이 실습에서 하는 일 |
 | --- | --- |
-| `.read 파일명` | SQLite CLI가 파일에 적힌 SQL을 순서대로 실행한다. |
-| `-batch -bail` | 대화형 입력 없이 실행하고 첫 오류에서 멈춘다. |
-| `-header -markdown` | 열 이름을 포함해 결과를 마크다운 표로 출력한다. |
+| `CREATE TABLE` | 테이블의 열과 기본 키, 외래 키, 제약조건을 정의한다. |
 | `INSERT`, `SELECT` | 부모 행부터 입력한 다음 필요한 행과 열을 읽는다. |
 | `UPDATE`, `DELETE` | WHERE로 범위를 정해 주문 상태를 바꾸거나 메뉴 행을 지운다. |
 | `JOIN`, `GROUP BY` | 키가 일치하는 행을 연결하고 같은 날짜나 메뉴에 속한 행을 묶어 계산한다. |
@@ -299,46 +267,45 @@ Q14의 `NOT EXISTS`는 주문 이력이 있는 메뉴를 삭제 대상에서 미
 
 ## 7. 단계별 재현
 
-5절에서 Docker 이미지를 빌드한 뒤 프로젝트 폴더에서 `docker compose run --rm cafe empty`를 실행한다. 빈 데이터베이스가 열리고 `sqlite>` 프롬프트가 나타나면 ①부터 한 줄씩 입력한다.
+[5절](#docker-실행)에서 이미지를 빌드한 뒤 아래 명령을 실행한다. 각 명령은 같은 샘플 데이터로 시작하므로 원하는 단계만 실행해도 된다. 쿼리 번호는 `Q01`부터 `Q15`까지 지정할 수 있다.
 
-PC에 설치한 SQLite CLI를 사용할 때는 `sqlite3 :memory:`로 시작한다. DB를 파일로 보관하려면 `sqlite3 cafe.db`를 실행한다. 이미 초기화한 `cafe.db`를 열었다면 ③부터 진행한다.
+### ① 영수증과 미주문 고객 조회
 
-**① 스키마 확인** · `.tables`에 `cafe_order`, `customer`, `menu`, `order_item`이 나타난다.
-
-```text
-.read 01_schema.sql
-.tables
+```powershell
+docker compose run --rm cafe Q06
+docker compose run --rm cafe Q07
 ```
 
-**② 샘플 입력** · 상세 행 수는 42이고 외래 키 위반은 없어야 한다.
+- **Q06**에서 1001번 영수증의 아메리카노 두 잔은 주문 당시 단가 3,500원으로 계산해 7,000원이다. 현재 단가는 4,000원이다.
+- **Q07**에서 주문 이력이 없는 강다은과 문태윤 두 명이 나온다.
 
-```text
-.read 02_seed.sql
-SELECT COUNT(*) FROM order_item;
-PRAGMA foreign_key_check;
+### ② 일별 매출과 평균 가격 비교
+
+```powershell
+docker compose run --rm cafe Q09
+docker compose run --rm cafe Q12
 ```
 
-**③ 조회와 변경 실습** · 마지막 두 표에는 완료로 바뀐 1021번 주문과 삭제한 딸기라테가 표시된다. 인덱스 목록에 `idx_order_customer_recent`가 나타난다.
+- **Q09**에서 6월 4일의 완료 주문은 3건, 매출은 41,500원이다.
+- **Q12**에서 판매 중인 메뉴의 평균 가격 약 4,563.64원을 초과하는 메뉴 6개가 나온다.
 
-```text
-.headers on
-.mode markdown
-.read 03_queries.sql
-.indexes cafe_order
+### ③ 주문 수정과 메뉴 삭제
+
+```powershell
+docker compose run --rm cafe Q05
+docker compose run --rm cafe Q13
+docker compose run --rm cafe Q14
 ```
 
-**④ 복원 및 인덱스 확인** · 주문 상태는 다시 `PREPARING`이고 12번 메뉴도 남는다. 마지막 실행 계획에서 `USING INDEX idx_order_customer_recent`를 확인한다.
+**Q05**에서 준비 중인 1021번 주문을 확인한다. **Q13**은 이 주문의 상태를 `COMPLETED`로 변경하고, **Q14**는 주문 이력이 없는 12번 딸기라테를 삭제한다. Q13과 Q14는 각각 `RETURNING`으로 변경한 행을 보여 준 뒤 `ROLLBACK`으로 원래 상태를 복원한다.
 
-```sql
-SELECT status FROM cafe_order WHERE order_id = 1021;
-SELECT menu_name FROM menu WHERE menu_id = 12;
-EXPLAIN QUERY PLAN
-SELECT order_id, ordered_at, status
-FROM cafe_order WHERE customer_id = 1
-ORDER BY ordered_at DESC, order_id DESC LIMIT 3;
+### ④ 인덱스 생성 전후 비교
+
+```powershell
+docker compose run --rm cafe Q15
 ```
 
-Q13~Q14는 `BEGIN`부터 `ROLLBACK`까지 함께 실행해야 샘플이 복원된다. 종료 명령은 `.quit`이다.
+**Q15**는 같은 컨테이너에서 인덱스를 만들기 전과 후에 Q04의 실행 계획을 출력한다. 생성 후에는 `USING INDEX idx_order_customer_recent`가 나타나고 별도 정렬 단계가 사라진다.
 
 ## 8. 제출 파일
 
@@ -347,8 +314,8 @@ Q13~Q14는 `BEGIN`부터 `ROLLBACK`까지 함께 실행해야 샘플이 복원�
 | [01_schema.sql](01_schema.sql) | 테이블과 제약조건 생성 |
 | [02_seed.sql](02_seed.sql) | 가상 고객과 메뉴, 주문, 주문 상세 입력 |
 | [03_queries.sql](03_queries.sql) | 설명을 붙인 핵심 쿼리 15개 |
-| [Dockerfile](Dockerfile) · [compose.yaml](compose.yaml) | SQLite와 실습 파일이 담긴 이미지를 만들고 네트워크 없이 컨테이너 실행 |
-| [docker/demo.sh](docker/demo.sh) | 전체 실행, 번호별 실행, 대화형 콘솔 선택 |
+| [Dockerfile](Dockerfile) · [compose.yaml](compose.yaml) | DB와 실습 파일이 담긴 이미지를 만들고 네트워크 없이 컨테이너 실행 |
+| [docker/demo.sh](docker/demo.sh) | 컨테이너에서 DB 초기화, 전체 실행 및 쿼리 번호별 실행 처리 |
 | [.dockerignore](.dockerignore) · [.gitattributes](.gitattributes) | 빌드에 필요한 파일만 전달하고 Windows에서도 셸 스크립트의 LF 줄바꿈 유지 |
 | [docs/logs/queries.md](docs/logs/queries.md) | 쿼리별 결과 표와 스크린샷, 인덱스 생성 전후 실행 계획 |
 | [docs/screenshots/](docs/screenshots/) | Q01~Q15의 SQL 및 실행 결과를 캡처한 PNG 15장 |
@@ -359,9 +326,10 @@ Q13~Q14는 `BEGIN`부터 `ROLLBACK`까지 함께 실행해야 샘플이 복원�
 
 ### 집계 검산
 
-5절의 `shell` 모드나 7절에서 샘플을 읽은 SQLite 콘솔에서 아래 SQL을 실행한다. 일별로 묶지 않고 전체 기간을 한 번에 계산해 Q09의 합계와 대조한다.
+아래 블록 전체를 PowerShell에서 실행해 일주일 합계를 Q09의 일별 결과와 대조한다. `-T` 옵션은 가상 터미널 할당을 끈다. 파이프(`|`)를 통해 SQL을 컨테이너에 전달할 때 사용한다.
 
-```sql
+```powershell
+@'
 SELECT COUNT(DISTINCT o.order_id) AS order_count,
        COUNT(*) AS item_rows,
        SUM(i.quantity) AS units_sold,
@@ -369,18 +337,24 @@ SELECT COUNT(DISTINCT o.order_id) AS order_count,
 FROM cafe_order AS o
 INNER JOIN order_item AS i ON i.order_id = o.order_id
 WHERE o.status = 'COMPLETED';
+'@ | docker compose run --rm -T cafe shell
 ```
 
 기대 결과는 순서대로 `18`, `38`, `50`, `215100`이다. Q09의 날짜별 주문 건수와 매출을 더하면 각각 18건과 215,100원이 된다.
 
 ### 무결성과 반복 실행
 
-| 확인할 사항 | 실행 명령 | 정상 결과 |
-| --- | --- | --- |
-| 현재 연결에서 FK 검사 여부 | `PRAGMA foreign_keys;` | 1 |
-| 잘못된 부모를 참조하는 기존 행 | `PRAGMA foreign_key_check;` | 출력 0행 |
-| SQLite 파일의 내부 무결성 | `PRAGMA integrity_check;` | `ok` |
-| 반복 실행 | 같은 연결에서 `.read 03_queries.sql`을 두 번 실행 | 두 번 모두 Q13과 Q14가 각각 한 행을 반환하고 Q15 인덱스는 한 개만 남는다. |
+```powershell
+'PRAGMA foreign_keys; PRAGMA foreign_key_check; PRAGMA integrity_check;' | docker compose run --rm -T cafe shell
+```
+
+| 검사 | 정상 결과 |
+| --- | --- |
+| `PRAGMA foreign_keys;` | `1`이면 외래 키 검사가 켜져 있다. |
+| `PRAGMA foreign_key_check;` | 부모가 없는 자식 행이 없으므로 결과가 0행이다. |
+| `PRAGMA integrity_check;` | DB 내부 구조에 문제가 없으면 `ok`가 나온다. |
+
+`docker compose run --rm cafe`를 두 번 실행하면 매번 새 DB에서 시작한다. 두 번 모두 Q13과 Q14가 각각 한 행을 반환하고 마지막 무결성 검사 결과가 `ok`인지 확인한다.
 
 [실제 검사 결과 및 실패를 재현하는 SQL](docs/logs/checks.md)
 
@@ -389,14 +363,18 @@ WHERE o.status = 'COMPLETED';
 | 증상 | 원인 | 조치 | 재검증 |
 | --- | --- | --- | --- |
 | `(1001, 1)`을 다시 INSERT하면 UNIQUE 오류가 난다. | 주문 번호와 메뉴 번호의 조합이 이미 존재한다. | 기존 상세의 수량을 변경한다. | 아래 실습에서 변경 후 3, 복원 후 2를 확인한다. |
-| `docker version`에 Server가 나타나지 않는다. | CLI가 Docker 엔진에 연결할 수 없다. | Docker Desktop에서 Linux 엔진을 시작하고 디스크와 메모리 여유를 확인한다. | `docker version`에 Client와 Server가 모두 나타나는지 확인한다. |
+| `docker version`에 Server가 나타나지 않는다. | Docker 엔진에 연결할 수 없다. | Docker Desktop에서 Linux 엔진을 시작하고 디스크와 메모리 여유를 확인한다. | `docker version`에 Client와 Server가 모두 나타나는지 확인한다. |
 | SQL 수정 후에도 Q06에 이전 내용이 보인다. | 이미지에는 빌드 당시의 파일이 들어 있다. | `docker compose build cafe`로 이미지를 다시 만든다. | `docker compose run --rm cafe Q06`에 수정한 SQL이 출력되는지 확인한다. |
 
-```sql
+아래 PowerShell 명령으로 1001번 주문의 아메리카노 수량을 변경한 뒤 복원 결과까지 한 컨테이너에서 확인한다.
+
+```powershell
+@'
 BEGIN;
 UPDATE order_item SET quantity = quantity + 1
 WHERE order_id = 1001 AND menu_id = 1
 RETURNING quantity;
 ROLLBACK;
 SELECT quantity FROM order_item WHERE order_id = 1001 AND menu_id = 1;
+'@ | docker compose run --rm -T cafe shell
 ```
